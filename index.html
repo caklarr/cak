@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Özel İletişim</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #fa709a 0%, #fee140 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus {
+            border-color: #fa709a;
+            box-shadow: 0 0 0 3px rgba(250, 112, 154, 0.2);
+            outline: none;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #fa709a 0%, #fee140 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .success {
+            display: none;
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .benefits {
+            margin-top: 25px;
+        }
+        
+        .benefits h3 {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 12px;
+        }
+        
+        .benefits ul {
+            list-style-type: none;
+        }
+        
+        .benefits li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .benefits li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #fa709a;
+            font-weight: bold;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 500px) {
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Özel Etkinlik Daveti</h1>
+            <p>Seninle çok özel bir etkinlikte buluşmak istiyorum!</p>
+        </div>
+        
+        <div class="content">
+            <div id="successMessage" class="success">
+                Teşekkürler! Bilgilerin bana iletildi. En kısa sürede seninle iletişime geçeceğim.
+            </div>
+            
+            <form id="contactForm" action="https://formsubmit.co/caklar0sonik@gmail.com" method="POST">
+                <!-- Formsubmit ayarları -->
+                <input type="hidden" name="_subject" value="Yeni Telefon Numarası!">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_template" value="table">
+                
+                <div class="form-group">
+                    <label class="form-label" for="name">Adın:</label>
+                    <input class="form-input" id="name" name="name" placeholder="Adını gir" required type="text">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="phone">Telefon Numaran:</label>
+                    <input class="form-input" id="phone" name="phone" placeholder="05XX XXX XX XX" required type="tel">
+                </div>
+                
+                <button class="btn" type="submit">Davetiye Al</button>
+            </form>
+            
+            <div class="benefits">
+                <h3>Neden Katılmalısın?</h3>
+                <ul>
+                    <li>Özel hazırlanmış müzik listesi</li>
+                    <li>Sadece davetlilere özel sürprizler</li>
+                    <li>Unutulmaz anılar biriktirme fırsatı</li>
+                    <li>Sınırlı sayıda katılımcı</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Bu davet sadece seçili kişilere gönderilmiştir.</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            // Form gönderilmeden önce kontrol et
+            if (!isValidTurkishPhone(document.getElementById('phone').value)) {
+                alert('Lütfen geçerli bir Türk telefon numarası girin (05XX XXX XX XX)');
+                e.preventDefault();
+                return false;
+            }
+            
+            // Success message göster (formsubmit submit sonrası sayfa yenileyeceği için sadece test için)
+            // document.getElementById('successMessage').style.display = 'block';
+        });
+        
+        function isValidTurkishPhone(phone) {
+            // Türk telefon numarası formatı kontrolü
+            const regex = /^0?5[0-9]{2}[0-9]{3}[0-9]{2}[0-9]{2}$/;
+            return regex.test(phone.replace(/\s/g, ''));
+        }
+    </script>
+</body>
+</html>
