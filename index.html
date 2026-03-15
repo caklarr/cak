@@ -3,221 +3,541 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Özel İletişim</title>
+    <title>Sana Bir Kitap Yazdım</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Arial, sans-serif;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --rose: #c0446a;
+            --rose-light: #f7c5d5;
+            --gold: #c9a84c;
+            --cream: #fdf6ee;
+            --dark: #2c1a1a;
+            --ink: #3d2b2b;
         }
-        
+
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: radial-gradient(ellipse at center, #1a0a0a 0%, #0d0505 100%);
             min-height: 100vh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            padding: 20px;
+            justify-content: center;
+            font-family: 'Lato', sans-serif;
+            overflow-x: hidden;
         }
-        
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+
+        /* Floating hearts background */
+        .hearts-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
             overflow: hidden;
-            width: 100%;
-            max-width: 500px;
         }
-        
-        .header {
-            background: linear-gradient(to right, #fa709a 0%, #fee140 100%);
-            padding: 30px;
+        .heart-particle {
+            position: absolute;
+            bottom: -50px;
+            font-size: 18px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0%   { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Book wrapper */
+        .book-wrapper {
+            position: relative;
+            z-index: 10;
+            perspective: 1800px;
+            width: min(520px, 95vw);
+        }
+
+        /* Page counter */
+        .page-indicator {
             text-align: center;
-            color: white;
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
         }
-        
-        .header h1 {
-            font-size: 26px;
-            margin-bottom: 10px;
+
+        /* Book outer */
+        .book {
+            width: 100%;
+            position: relative;
         }
-        
-        .header p {
-            opacity: 0.9;
+
+        /* Each page card */
+        .page {
+            display: none;
+            background: var(--cream);
+            border-radius: 3px 16px 16px 3px;
+            min-height: 620px;
+            box-shadow:
+                -8px 0 20px rgba(0,0,0,0.4),
+                8px 0 30px rgba(0,0,0,0.6),
+                inset -4px 0 12px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+            animation: pageFlip 0.5s ease forwards;
+        }
+        .page.active { display: flex; flex-direction: column; }
+
+        @keyframes pageFlip {
+            from { opacity: 0; transform: rotateY(-12deg) scale(0.97); }
+            to   { opacity: 1; transform: rotateY(0deg) scale(1); }
+        }
+
+        /* Book spine effect */
+        .page::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0;
+            width: 24px; height: 100%;
+            background: linear-gradient(to right, #d4b8a0, var(--cream));
+            border-right: 1px solid rgba(0,0,0,0.08);
+        }
+
+        /* Decorative corner */
+        .page::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 0 36px 36px;
+            border-color: transparent transparent rgba(0,0,0,0.06) transparent;
+        }
+
+        /* Page inner content */
+        .page-inner {
+            padding: 40px 40px 40px 52px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Chapter label */
+        .chapter {
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        /* Page title */
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(22px, 5vw, 30px);
+            color: var(--dark);
+            line-height: 1.2;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--rose-light);
+            padding-bottom: 16px;
+        }
+        .page-title em {
+            font-style: italic;
+            color: var(--rose);
+        }
+
+        /* Body text */
+        .page-text {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--ink);
+            flex: 1;
+        }
+        .page-text p { margin-bottom: 14px; }
+        .page-text strong { color: var(--rose); font-weight: 600; }
+
+        /* Decorative divider */
+        .divider {
+            text-align: center;
+            color: var(--rose);
+            font-size: 20px;
+            letter-spacing: 8px;
+            margin: 20px 0;
+            opacity: 0.6;
+        }
+
+        /* Poem style */
+        .poem {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
             font-size: 16px;
+            line-height: 2.1;
+            color: var(--ink);
+            border-left: 3px solid var(--rose-light);
+            padding-left: 20px;
+            margin: 10px 0;
         }
-        
-        .content {
-            padding: 30px;
+
+        /* Heart icon large */
+        .big-heart {
+            text-align: center;
+            font-size: 48px;
+            margin: 16px 0;
+            animation: heartBeat 1.4s ease infinite;
         }
-        
-        .form-group {
-            margin-bottom: 25px;
+        @keyframes heartBeat {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
         }
-        
+
+        /* Page 5 form */
+        .form-section { margin-top: 10px; }
+        .form-group { margin-bottom: 18px; }
         .form-label {
             display: block;
-            color: #555;
-            margin-bottom: 8px;
-            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--rose);
+            margin-bottom: 6px;
+            font-weight: 600;
         }
-        
         .form-input {
             width: 100%;
-            padding: 15px;
-            border: 1px solid #ddd;
+            padding: 13px 16px;
+            border: 1.5px solid #e0c8c8;
             border-radius: 8px;
-            font-size: 16px;
-            transition: all 0.3s;
+            font-size: 15px;
+            font-family: 'Lato', sans-serif;
+            background: white;
+            color: var(--dark);
+            transition: border-color 0.3s, box-shadow 0.3s;
         }
-        
         .form-input:focus {
-            border-color: #fa709a;
-            box-shadow: 0 0 0 3px rgba(250, 112, 154, 0.2);
             outline: none;
+            border-color: var(--rose);
+            box-shadow: 0 0 0 3px rgba(192,68,106,0.12);
         }
-        
-        .btn {
-            background: linear-gradient(to right, #fa709a 0%, #fee140 100%);
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--rose) 0%, #e8698a 100%);
             color: white;
             border: none;
-            border-radius: 8px;
-            padding: 15px;
+            border-radius: 10px;
             font-size: 16px;
-            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
             cursor: pointer;
-            width: 100%;
-            transition: all 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(192,68,106,0.35);
         }
-        
-        .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(192,68,106,0.45);
         }
-        
-        .success {
-            display: none;
-            background-color: #d4edda;
-            color: #155724;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px 20px 52px;
+        }
+        .nav-btn {
+            background: none;
+            border: 1.5px solid rgba(0,0,0,0.15);
+            border-radius: 50px;
+            padding: 8px 22px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--ink);
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            font-family: 'Lato', sans-serif;
+        }
+        .nav-btn:hover { background: var(--rose); color: white; border-color: var(--rose); }
+        .nav-btn:disabled { opacity: 0.25; cursor: default; pointer-events: none; }
+        .page-num {
+            font-size: 12px;
+            color: rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        /* Cover page special */
+        .cover-page {
+            background: linear-gradient(160deg, #2c1a1a 0%, #4a1a2e 100%) !important;
+            border-radius: 3px 16px 16px 3px;
+            min-height: 620px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
+            padding: 50px 40px;
+            box-shadow: -8px 0 20px rgba(0,0,0,0.5), 8px 0 40px rgba(0,0,0,0.7);
         }
-        
-        .benefits {
-            margin-top: 25px;
-        }
-        
-        .benefits h3 {
-            font-size: 18px;
-            color: #555;
+        .cover-rose { font-size: 72px; margin-bottom: 20px; }
+        .cover-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(26px, 6vw, 38px);
+            color: #f7e6d0;
+            line-height: 1.25;
             margin-bottom: 12px;
         }
-        
-        .benefits ul {
-            list-style-type: none;
-        }
-        
-        .benefits li {
-            position: relative;
-            padding-left: 25px;
-            margin-bottom: 10px;
-            color: #666;
-        }
-        
-        .benefits li:before {
-            content: '✓';
-            position: absolute;
-            left: 0;
-            color: #fa709a;
-            font-weight: bold;
-        }
-        
-        .footer {
-            background: #f8f9fa;
-            padding: 20px;
-            text-align: center;
-            color: #666;
+        .cover-subtitle {
             font-size: 14px;
+            color: rgba(247,230,208,0.55);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
         }
-        
-        @media (max-width: 500px) {
-            .header h1 {
-                font-size: 22px;
-            }
-            
-            .content {
-                padding: 20px;
-            }
+        .cover-line {
+            width: 60px;
+            height: 2px;
+            background: var(--gold);
+            margin: 0 auto 30px;
+        }
+        .start-btn {
+            background: linear-gradient(135deg, var(--rose) 0%, #e8698a 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 40px;
+            font-size: 16px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            cursor: pointer;
+            box-shadow: 0 6px 24px rgba(192,68,106,0.5);
+            transition: all 0.2s;
+        }
+        .start-btn:hover { transform: scale(1.05); }
+
+        /* Stars on cover */
+        .cover-stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 3px 16px 16px 3px;
+        }
+        .star {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(247,230,208,0.4);
+            border-radius: 50%;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .page-inner { padding: 28px 24px 28px 38px; }
+            .nav { padding: 14px 16px 16px 38px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Özel Etkinlik Daveti</h1>
-            <p>Seninle çok özel bir etkinlikte buluşmak istiyorum!</p>
-        </div>
-        
-        <div class="content">
-            <div id="successMessage" class="success">
-                Teşekkürler! Bilgilerin bana iletildi. En kısa sürede seninle iletişime geçeceğim.
-            </div>
-            
-            <form id="contactForm" action="https://formsubmit.co/caklar0sonik@gmail.com" method="POST">
-                <!-- Formsubmit ayarları -->
-                <input type="hidden" name="_subject" value="Yeni Telefon Numarası!">
-                <input type="hidden" name="_captcha" value="false">
-                <input type="hidden" name="_template" value="table">
-                
-                <div class="form-group">
-                    <label class="form-label" for="name">Adın:</label>
-                    <input class="form-input" id="name" name="name" placeholder="Adını gir" required type="text">
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="phone">Telefon Numaran:</label>
-                    <input class="form-input" id="phone" name="phone" placeholder="05XX XXX XX XX" required type="tel">
-                </div>
-                
-                <button class="btn" type="submit">Davetiye Al</button>
-            </form>
-            
-            <div class="benefits">
-                <h3>Neden Katılmalısın?</h3>
-                <ul>
-                    <li>Özel hazırlanmış müzik listesi</li>
-                    <li>Sadece davetlilere özel sürprizler</li>
-                    <li>Unutulmaz anılar biriktirme fırsatı</li>
-                    <li>Sınırlı sayıda katılımcı</li>
-                </ul>
-            </div>
-        </div>
-        
-        <div class="footer">
-            <p>Bu davet sadece seçili kişilere gönderilmiştir.</p>
-        </div>
-    </div>
 
-    <script>
-        document.getElementById('contactForm').addEventListener('submit', function(e) {
-            // Form gönderilmeden önce kontrol et
-            if (!isValidTurkishPhone(document.getElementById('phone').value)) {
-                alert('Lütfen geçerli bir Türk telefon numarası girin (05XX XXX XX XX)');
-                e.preventDefault();
-                return false;
-            }
-            
-            // Success message göster (formsubmit submit sonrası sayfa yenileyeceği için sadece test için)
-            // document.getElementById('successMessage').style.display = 'block';
-        });
-        
-        function isValidTurkishPhone(phone) {
-            // Türk telefon numarası formatı kontrolü
-            const regex = /^0?5[0-9]{2}[0-9]{3}[0-9]{2}[0-9]{2}$/;
-            return regex.test(phone.replace(/\s/g, ''));
+<!-- Floating hearts -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- Cover (shown initially, not part of numbered pages) -->
+<div class="book-wrapper" id="coverWrapper">
+    <div class="cover-page" id="coverPage">
+        <div class="cover-stars" id="coverStars"></div>
+        <div class="cover-rose">🌹</div>
+        <h1 class="cover-title">Sana Bir<br><em style="color:var(--rose-light)">Kitap</em> Yazdım</h1>
+        <p class="cover-subtitle">Kalbimden Kaleme</p>
+        <div class="cover-line"></div>
+        <button class="start-btn" onclick="openBook()">Sayfayı Aç ›</button>
+    </div>
+</div>
+
+<!-- Book pages (hidden until cover opened) -->
+<div class="book-wrapper" id="bookWrapper" style="display:none">
+    <div class="page-indicator" id="pageIndicator">Sayfa 1 / 5</div>
+    <div class="book">
+
+        <!-- PAGE 1: Nasıl tanıştık -->
+        <div class="page active" id="page1">
+            <div class="page-inner">
+                <span class="chapter">Birinci Bölüm</span>
+                <h2 class="page-title">İlk Tanışma &<br><em>O Anlık His</em></h2>
+                <div class="page-text">
+                    <p>Sosyal medyanın milyonlarca profil arasında gezindiği bir günde, seni fark ettim. Sadece bir ekran, sadece birkaç fotoğraf... ama içimde bir şey <strong>"dur"</strong> dedi.</p>
+                    <p>Bir yabancıya mesaj atmak kolay değildir. Kalbim hızlı attı, ne yazacağımı bilemedim. Ama yazmadan geçemezdim.</p>
+                    <div class="divider">· · ✦ · ·</div>
+                    <p>İlk mesajımdan ilk cevabına kadar geçen o dakikalar... sanki saatler gibi hissettirdi. Cevap verdin, ve o andan itibaren her şey değişti.</p>
+                    <p>Tanışmanın şekli belki dijitaldir — ama bu hissin gerçekliğinden hiç şüphem yok.</p>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="nav-btn" disabled>‹ Geri</button>
+                <span class="page-num">1 / 5</span>
+                <button class="nav-btn" onclick="goTo(2)">İleri ›</button>
+            </div>
+        </div>
+
+        <!-- PAGE 2: Seni fark ettim -->
+        <div class="page" id="page2">
+            <div class="page-inner">
+                <span class="chapter">İkinci Bölüm</span>
+                <h2 class="page-title">Seni <em>Fark Ettim</em></h2>
+                <div class="page-text">
+                    <p>Konuştukça fark ettim — sen sadece güzel bir isim, güzel bir yüz değilsin. Sen farklısın.</p>
+                    <p>Yazma şeklin, kelimelerini seçme biçimin, bazen geç cevap vermen, bazen aniden yazdığında telefonun titremesi...</p>
+                    <div class="big-heart">💓</div>
+                    <p>Her mesajın bana <strong>bugün iyi geçecek</strong> dedirtti. Kötü bir günde bile senden bir haber görmek yetti.</p>
+                    <p>Bunu kendime ne kadar sakladım bilmiyorum. Ama artık saklamak istemiyorum.</p>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="nav-btn" onclick="goTo(1)">‹ Geri</button>
+                <span class="page-num">2 / 5</span>
+                <button class="nav-btn" onclick="goTo(3)">İleri ›</button>
+            </div>
+        </div>
+
+        <!-- PAGE 3: İtiraf -->
+        <div class="page" id="page3">
+            <div class="page-inner">
+                <span class="chapter">Üçüncü Bölüm</span>
+                <h2 class="page-title"><em>İtiraf</em> Zamanı</h2>
+                <div class="page-text">
+                    <p>Bu kitabı sana yazmak istedim çünkü bazı şeyler mesajla söylenemez. Bazı duygular bir sayfaya dökülmeyi hak eder.</p>
+                    <div class="divider">· · ♥ · ·</div>
+                    <p>Sana açık sözlü olacağım:</p>
+                    <p><strong>Hoşlanıyorum senden.</strong></p>
+                    <p>Samimi bir şekilde, hesapsız kitapsız. Seni tanıdıkça içimde büyüyen bir his bu. Onu görmezden gelmek artık mümkün değil.</p>
+                    <p>Belki cesaret ister bunu söylemek. Belki aptalca gelir. Ama seninle dürüst olmayı tercih ederim her şeyden.</p>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="nav-btn" onclick="goTo(2)">‹ Geri</button>
+                <span class="page-num">3 / 5</span>
+                <button class="nav-btn" onclick="goTo(4)">İleri ›</button>
+            </div>
+        </div>
+
+        <!-- PAGE 4: Şiir -->
+        <div class="page" id="page4">
+            <div class="page-inner">
+                <span class="chapter">Dördüncü Bölüm</span>
+                <h2 class="page-title">Sana <em>Yazdım</em></h2>
+                <div class="page-text">
+                    <div class="poem">
+                        Ekranda başladı her şey,<br>
+                        Bir mesaj, bir gülümseme,<br>
+                        Milyonlar arasında sen,<br>
+                        Kalbim durdu bir nefese.<br>
+                        <br>
+                        Kelimeler bitmez seninle,<br>
+                        Saatler saniyeye döner,<br>
+                        Tanışmak istiyorum gerçekten —<br>
+                        Söyle, hayalim yürür mü öne?
+                    </div>
+                    <div class="divider">· · 🌸 · ·</div>
+                    <p style="font-size:14px; color:#888; text-align:center; font-style:italic;">Sana özel yazdım bunu.</p>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="nav-btn" onclick="goTo(3)">‹ Geri</button>
+                <span class="page-num">4 / 5</span>
+                <button class="nav-btn" onclick="goTo(5)">Son Sayfa ›</button>
+            </div>
+        </div>
+
+        <!-- PAGE 5: Numara al -->
+        <div class="page" id="page5">
+            <div class="page-inner">
+                <span class="chapter">Son Bölüm</span>
+                <h2 class="page-title">Bir <em>Fırsatım</em><br>Var mı?</h2>
+                <div class="page-text" style="flex:none; margin-bottom:16px;">
+                    <p>Beş sayfa yazdım, geriye bir şey kaldı. Seninle gerçekten tanışmak istiyorum.</p>
+                    <p>Eğer sen de merak ediyorsan bizi — numaranı bırak, arayacağım.</p>
+                </div>
+                <div class="form-section">
+                    <form id="contactForm" action="https://formsubmit.co/caklar0sonik@gmail.com" method="POST">
+                        <input type="hidden" name="_subject" value="Kitap Sitesinden Yeni Mesaj!">
+                        <input type="hidden" name="_captcha" value="false">
+                        <input type="hidden" name="_template" value="table">
+                        <div class="form-group">
+                            <label class="form-label" for="name">Adın</label>
+                            <input class="form-input" id="name" name="name" placeholder="İsmin neydi?" required type="text">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Telefon Numaran</label>
+                            <input class="form-input" id="phone" name="phone" placeholder="05XX XXX XX XX" required type="tel">
+                        </div>
+                        <button class="submit-btn" type="submit">Numaramı Veriyorum 💌</button>
+                    </form>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="nav-btn" onclick="goTo(4)">‹ Geri</button>
+                <span class="page-num">5 / 5</span>
+                <button class="nav-btn" disabled>Son ›</button>
+            </div>
+        </div>
+
+    </div><!-- .book -->
+</div><!-- #bookWrapper -->
+
+<script>
+    let currentPage = 1;
+
+    // Generate floating hearts
+    const bg = document.getElementById('heartsBg');
+    const heartEmojis = ['❤️','🌹','💕','💗','💓','✨','🌸'];
+    for (let i = 0; i < 22; i++) {
+        const h = document.createElement('div');
+        h.className = 'heart-particle';
+        h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.animationDuration = (10 + Math.random() * 18) + 's';
+        h.style.animationDelay = (Math.random() * 18) + 's';
+        h.style.fontSize = (12 + Math.random() * 16) + 'px';
+        bg.appendChild(h);
+    }
+
+    // Generate stars on cover
+    const starsEl = document.getElementById('coverStars');
+    for (let i = 0; i < 40; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.opacity = Math.random() * 0.6 + 0.1;
+        starsEl.appendChild(s);
+    }
+
+    function openBook() {
+        document.getElementById('coverWrapper').style.display = 'none';
+        document.getElementById('bookWrapper').style.display = 'block';
+    }
+
+    function goTo(n) {
+        document.getElementById('page' + currentPage).classList.remove('active');
+        currentPage = n;
+        const target = document.getElementById('page' + n);
+        target.classList.add('active');
+        // Reset animation
+        target.style.animation = 'none';
+        target.offsetHeight; // reflow
+        target.style.animation = '';
+        document.getElementById('pageIndicator').textContent = 'Sayfa ' + n + ' / 5';
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    // Phone validation
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+        const phone = document.getElementById('phone').value.replace(/\s/g, '');
+        const regex = /^0?5[0-9]{9}$/;
+        if (!regex.test(phone)) {
+            alert('Lütfen geçerli bir Türk telefon numarası gir (05XX XXX XX XX)');
+            e.preventDefault();
         }
-    </script>
+    });
+</script>
 </body>
 </html>
